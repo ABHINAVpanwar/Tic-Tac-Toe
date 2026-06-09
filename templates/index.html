@@ -414,6 +414,7 @@
       let symbol = "";
       let myName = "";
       let isLeaving = false;
+      let isMakingMove = false;
 
       async function joinGame() {
         const name = document.getElementById("playerName").value;
@@ -505,6 +506,8 @@
       }
 
       async function makeMove(index) {
+        if (isMakingMove) return;
+        isMakingMove = true;
         try {
           await fetch("/make_move", {
             method: "POST",
@@ -513,13 +516,14 @@
           });
         } catch (error) {
           console.error("Move error:", error);
+        } finally {
+          isMakingMove = false;
         }
       }
 
       async function resetGame() {
         try {
           await fetch("/reset", { method: "POST" });
-          location.reload();
         } catch (error) {
           console.error("Reset error:", error);
         }
@@ -623,7 +627,13 @@
             chatBox.innerHTML = "";
             data.forEach((msg) => {
               const div = document.createElement("div");
-              div.innerHTML = `<b>${msg.sender}</b> <small>${msg.time}</small>: ${msg.message}`;
+              const b = document.createElement("b");
+              b.textContent = msg.sender;
+              const small = document.createElement("small");
+              small.textContent = ` ${msg.time}`;
+              div.appendChild(b);
+              div.appendChild(small);
+              div.appendChild(document.createTextNode(": " + msg.message));
               chatBox.appendChild(div);
             });
           });
